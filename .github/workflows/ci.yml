@@ -1,0 +1,43 @@
+# Chạy tự động khi đẩy lên main hoặc mở pull request: kiểm lỗi mã, kiểm thử, kiểm tra chất lượng dữ liệu trong repo.
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: "Big Data (Python 3.12, Spark 3.5)", python: "3.12", requirements: requirements-bigdata.txt}
+          - {name: "Mô hình (Python 3.13)", python: "3.13", requirements: requirements-lock.txt}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.requirements }}
+      # PyTorch (vài GB) không cần cho kiểm thử
+      - name: Cài thư viện
+        run: |
+          grep -v '^torch' ${{ matrix.requirements }} > /tmp/requirements.txt
+          pip install -r /tmp/requirements.txt ruff
+      - name: Kiểm lỗi mã (cú pháp, tên chưa khai báo, import thừa)
+        run: ruff check --select E9,F .
+      - name: Kiểm thử
+        run: make test
+      - name: Kiểm tra chất lượng dữ liệu Silver/Gold
+        run: make check-data CONFIG=configs/full32.yaml

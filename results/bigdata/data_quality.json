@@ -1,0 +1,43 @@
+{
+ "passed": true,
+ "gold": "hdfs://namenode:9000/brain/gold/features",
+ "silver": "hdfs://namenode:9000/brain/silver",
+ "gold_runs": 151,
+ "gold_epochs": 3855,
+ "silver_runs": 151,
+ "errors": 0,
+ "warnings": 5,
+ "seconds": 15.8,
+ "issues": [
+  {
+   "level": "CẢNH BÁO",
+   "check": "epoch",
+   "where": "sub-16_task-sleep_run-2",
+   "message": "chỉ có 19/30 epoch (file EEG gốc bị cắt cụt)"
+  },
+  {
+   "level": "CẢNH BÁO",
+   "check": "epoch",
+   "where": "sub-16_task-sleep_run-3",
+   "message": "chỉ có 20/30 epoch (file EEG gốc bị cắt cụt)"
+  },
+  {
+   "level": "CẢNH BÁO",
+   "check": "epoch",
+   "where": "sub-16_task-sleep_run-4",
+   "message": "chỉ có 16/30 epoch (file EEG gốc bị cắt cụt)"
+  },
+  {
+   "level": "CẢNH BÁO",
+   "check": "căn thời gian",
+   "where": "sub-18_task-sleep_run-1",
+   "message": "fMRI lệch thời gian với EEG, đã đặt NaN đúng quy định"
+  },
+  {
+   "level": "CẢNH BÁO",
+   "check": "căn thời gian",
+   "where": "sub-18_task-sleep_run-2",
+   "message": "fMRI lệch thời gian với EEG, đã đặt NaN đúng quy định"
+  }
+ ]
+}
