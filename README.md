@@ -80,6 +80,7 @@ pip install -r requirements.txt          # Python 3.10+; Spark cần Java 17+
 make test                                # kiểm thử đơn vị
 make pipeline                            # tải + xử lý 3 người pilot (≈17 GB tải về, ~9 phút với 2 worker)
 # Chạy tiếp sau sự cố: python -m bsd.pipeline.run --subjects ... --resume --no-keep-raw --max-buffered 3
+make check-data                          # kiểm tra chất lượng Silver/Gold; dữ liệu sai thì dừng
 make train                               # so sánh mô hình, kiểm định hoán vị
 make learning-curve CONFIG=configs/full32.yaml   # macro-F1 theo số người huấn luyện
 make spark                               # Spark MLlib, 8 fold theo người
@@ -96,7 +97,7 @@ make dashboard                           # http://localhost:8501
 (giống hệt nhưng chuẩn hóa z theo người). Hai config đọc thẳng dữ liệu đã xử lý trong `data_snapshot/`:
 
 ```bash
-make reproduce        # = make train baseline spark deep CONFIG=configs/full32.yaml
+make reproduce        # = make check-data train baseline learning-curve spark deep CONFIG=configs/full32.yaml
                       #   + make train spark deep CONFIG=configs/full32_subjnorm.yaml  (-> results/subject_norm/)
 ```
 
@@ -164,7 +165,7 @@ Docker cần 12–16 GB RAM (Cassandra 2 GB heap, Spark driver 6 GB, mỗi task 
 pip install -r requirements-bigdata.txt
 export ARROW_LIBHDFS_DIR=$HADOOP_HOME/lib/native CLASSPATH=$(hadoop classpath --glob)
 make hdfs-put                          # đẩy data_snapshot (và data/nifti nếu đã tải) lên HDFS
-make bigdata-all                       # init schema → crawl → nạp Cassandra → truy vấn → NIfTI → đồ thị → streaming
+make bigdata-all                       # kiểm tra dữ liệu → init schema → crawl → nạp Cassandra → truy vấn → NIfTI → đồ thị → streaming
 make tuning                            # đo tham số (mỗi thí nghiệm một tiến trình)
 BSD_FS=local make graph                # chạy thử không có HDFS: đọc thẳng data_snapshot/
 ```
@@ -181,6 +182,30 @@ Mọi tham số Spark/Cassandra có thể đổi khi chạy: `python -m bsd.bigd
 - GraphFrames: bản Python (`graphframes-py`) phải khớp bản jar (0.12.3), nếu không sẽ lỗi chữ ký hàm.
 - Docker Hub có thể trả 429 (giới hạn tải ẩn danh): đăng nhập `docker login` hoặc thử lại sau.
 
+## Kiểm tra chất lượng dữ liệu và CI
+
+`bsd/quality.py` kiểm tra Silver/Gold theo "hợp đồng dữ liệu" `configs/data_contract.yaml`:
+
+| Nhóm | Nội dung kiểm tra |
+| --- | --- |
+| Cột, kiểu dữ liệu | đủ 5 cột khóa và 809 đặc trưng, không cột lạ, đúng kiểu, mọi run cùng thứ tự cột |
+| Trùng | trùng khóa (người, loại run, run, epoch), cùng bản ghi nằm dưới hai tên, file sai thư mục hoặc sai tên |
+| Khoảng giá trị | tỷ lệ công suất trong [0, 1] và cộng lại bằng 1, Fisher z trong ±3,8, chuỗi ROI đã chuẩn hóa z |
+| Thiếu | NaN/vô hạn, thiếu người, thiếu epoch, số volume khác file QC |
+| Nhãn | `label` khớp `stage_raw`; epoch không chấm được thì không có nhãn |
+| Căn thời gian | đặc trưng fMRI trống khi và chỉ khi QC ghi run đó lệch thời gian |
+
+- **LỖI** làm lệnh trả mã 1 nên `make` dừng; **CẢNH BÁO** chỉ được ghi lại. Báo cáo: `data_quality.json` trong thư mục kết quả.
+- Kiểm tra chạy ở ba chỗ: trước khi ghi Gold (`bsd/pipeline/process.py`, run sai không được ghi), trước khi huấn luyện
+  (`make check-data`, có trong `make reproduce`) và trước khi nạp Cassandra (`make bigdata-check`, đọc thẳng HDFS,
+  bước đầu của `make bigdata-all`).
+- Dữ liệu 32 người hiện tại: 151 run, 3.855 epoch, 0 lỗi, 5 cảnh báo đã biết (3 run ngủ của sub-16 ngắn vì file EEG
+  gốc bị cắt cụt; 2 run ngủ của sub-18 lệch thời gian nên fMRI đặt NaN).
+
+**CI** (`.github/workflows/ci.yml`): mỗi lần đẩy lên `main` hoặc mở pull request, GitHub tự kiểm lỗi mã (ruff), chạy
+kiểm thử và kiểm tra dữ liệu trong repo trên hai môi trường: Python 3.12 + Spark 3.5 và Python 3.13.
+CI không chạy HDFS, Cassandra, Spark hay huấn luyện lại mô hình.
+
 ## Cấu trúc mã nguồn
 
 | Đường dẫn | Vai trò |
@@ -194,6 +219,8 @@ Mọi tham số Spark/Cassandra có thể đổi khi chạy: `python -m bsd.bigd
 | `bsd/preprocessing/labels.py` | Đọc bảng giai đoạn ngủ (2 định dạng khác nhau), loại nhãn `(uncertain)`/`unscorable` |
 | `bsd/features/` | Đặc trưng EEG (công suất dải, tỷ lệ, entropy, Hjorth) và fMRI (biên độ ROI, mạng Yeo, FC động) |
 | `scripts/patch_fmri_alignment.py` | Kiểm tra số volume fMRI so với marker R128 cho Silver/Gold đã có (đặt NaN fMRI của run lệch) |
+| `bsd/quality.py`, `configs/data_contract.yaml` | Kiểm tra chất lượng Silver/Gold theo hợp đồng dữ liệu |
+| `.github/workflows/ci.yml` | CI trên GitHub: ruff, kiểm thử, kiểm tra dữ liệu |
 | `bsd/pipeline/run.py` | Điều phối Dask: tải I/O song song với xử lý CPU, xử lý cuốn chiếu |
 | `bsd/models/train.py` | LogReg / RandomForest / LightGBM × EEG / fMRI / kết hợp, GroupKFold theo người, kiểm định hoán vị, Wilcoxon + t hiệu chỉnh Nadeau–Bengio |
 | `bsd/models/spark_mllib.py` | Spark MLlib: cùng fold GroupKFold, cân bằng lớp bằng `weightCol`, macro-F1; tùy chọn chuẩn hóa theo người bằng Window function |
@@ -212,7 +239,7 @@ Mọi tham số Spark/Cassandra có thể đổi khi chạy: `python -m bsd.bigd
 | `bsd/bigdata/tuning.py` | Đo ảnh hưởng tham số Spark / Cassandra connector / trigger |
 | `docker-compose.bigdata.yml`, `docker/Dockerfile.bigdata` | HDFS + Cassandra + ứng dụng PySpark |
 | `*.bat`, `scripts/windows/`, `docker/Dockerfile.dashboard` | Chạy bằng nhấp đúp trên Windows; ảnh Docker nhẹ cho dashboard |
-| `tests/` | 15 kiểm thử: AAS, căn thời gian, đọc nhãn, đặc trưng, đếm R128, chuẩn hóa, fold, chọn bớt người huấn luyện; crawler BIDS (cả khi mất mạng), schema CQL, đường dẫn HDFS, FC/đồ thị |
+| `tests/` | 37 kiểm thử: AAS, căn thời gian, đọc nhãn, đặc trưng, đếm R128, chuẩn hóa, fold, chọn bớt người huấn luyện; crawler BIDS (cả khi mất mạng), schema CQL, đường dẫn HDFS, FC/đồ thị; chất lượng dữ liệu (từng kiểu dữ liệu sai phải bị chặn) |
 
 ## Lựa chọn phương pháp cần nêu trong báo cáo
 

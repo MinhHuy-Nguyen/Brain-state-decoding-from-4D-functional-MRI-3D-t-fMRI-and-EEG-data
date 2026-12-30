@@ -1,0 +1,39 @@
+# "Hợp đồng dữ liệu" (data contract) của tầng Silver và Gold: bsd/quality.py đọc file này để chặn dữ liệu sai
+# trước khi nạp vào Cassandra hoặc huấn luyện (make check-data) và trước khi ghi Gold (bsd/pipeline/process.py).
+#
+# range   : giới hạn theo công thức (vd. tỷ lệ công suất luôn trong [0, 1]). Vượt ra = LỖI, dừng chuỗi.
+# typical : khoảng rộng hơn dữ liệu thật của 151 run một chút. Vượt ra = CẢNH BÁO, vẫn chạy tiếp.
+gold:
+  keys:                      # cột khóa và kiểu
+    task: string
+    run: int
+    epoch: int
+    stage_raw: string
+    label: float
+  # Số epoch 30 s tối đa mỗi loại run (429 volume × 2,1 s = 901 s; 286 volume × 2,1 s = 601 s)
+  max_epochs: {rest: 20, sleep: 30}
+  max_unlabeled_fraction: 0.10          # hiện tại 105/3.855 = 2,7%
+  # Mỗi cột đặc trưng phải khớp ĐÚNG MỘT mẫu; số cột khớp mỗi mẫu phải bằng `count`.
+  # count: channels (số kênh EEG, giống nhau ở mọi mẫu) | rois | networks | network_pairs | roi_pairs | số cụ thể
+  features:
+    - {name: eeg_rel_power, pattern: 'eeg_[^_]+_rel_(delta|theta|alpha|sigma|beta)', count: channels, times: 5, range: [0, 1]}
+    - {name: eeg_logpow, pattern: 'eeg_[^_]+_logpow', count: channels, typical: [0, 8]}
+    - {name: eeg_theta_alpha, pattern: 'eeg_[^_]+_theta_alpha', count: channels, typical: [-3, 3]}
+    - {name: eeg_delta_beta, pattern: 'eeg_[^_]+_delta_beta', count: channels, typical: [-3, 5]}
+    - {name: eeg_spec_entropy, pattern: 'eeg_[^_]+_spec_entropy', count: channels, range: [0, 1]}
+    - {name: eeg_hjorth_mob, pattern: 'eeg_[^_]+_hjorth_mob', count: channels, range: [0, 2]}
+    - {name: eeg_hjorth_comp, pattern: 'eeg_[^_]+_hjorth_comp', count: channels, range: [0, null], typical: [1, 30]}
+    - {name: eeg_log_ptp, pattern: 'eeg_[^_]+_log_ptp', count: channels, typical: [0, 6]}   # kênh chết: -6
+    - {name: fmri_roi_mean, pattern: 'fmri_roi\d+_mean', count: rois, typical: [-10, 10]}
+    - {name: fmri_roi_std, pattern: 'fmri_roi\d+_std', count: rois, range: [0, null], typical: [0, 10]}
+    - {name: fmri_net_mean, pattern: 'fmri_net_[^_]+_mean', count: networks, typical: [-10, 10]}
+    - {name: fmri_net_std, pattern: 'fmri_net_[^_]+_std', count: networks, range: [0, null], typical: [0, 10]}
+    - {name: fmri_global_mean, pattern: 'fmri_global_mean', count: 1, typical: [-10, 10]}
+    - {name: fmri_global_std, pattern: 'fmri_global_std', count: 1, range: [0, null], typical: [0, 10]}
+    # Fisher z của r đã cắt ở ±0,999 -> |z| ≤ 3,8002
+    - {name: fmri_fc_network, pattern: 'fmri_fc_(?!roi\d)[^_]+_[^_]+', count: network_pairs, range: [-3.801, 3.801]}
+    - {name: fmri_fc_roi, pattern: 'fmri_fc_roi\d+_\d+', count: roi_pairs, range: [-3.801, 3.801]}
+silver:
+  # Chuỗi ROI đã chuẩn hóa z theo từng vùng: trung bình 0, độ lệch chuẩn 1
+  zscore_tolerance: 0.01
+  typical: [-15, 15]

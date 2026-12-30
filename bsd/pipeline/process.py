@@ -17,6 +17,7 @@ from bsd.features import eeg_features, fmri_features
 from bsd.preprocessing import eeg as eeg_pre
 from bsd.preprocessing import fmri as fmri_pre
 from bsd.preprocessing.labels import encode, read_stage_table
+from bsd.quality import check_gold_run, errors, load_contract
 
 
 def process_run(subject: str, task: str, run: int, files: dict, cfg_raw: dict,
@@ -82,12 +83,18 @@ def process_run(subject: str, task: str, run: int, files: dict, cfg_raw: dict,
     })
     feats = pd.DataFrame(np.concatenate([xe[:n], xf[:n]], axis=1), columns=eeg_names + fmri_names)
     df = pd.concat([df, feats], axis=1)
-    gdir = Path(gold) / "features" / f"subject={subject}"
-    gdir.mkdir(parents=True, exist_ok=True)
-    df.drop(columns=["subject"]).to_parquet(gdir / f"{name}.parquet", index=False)
-
     clean.qc.update(n_label_epochs=int(n_epochs), n_eeg_epochs=int(len(xe)), n_gold_epochs=int(n))
     (sdir / f"{name}_qc.json").write_text(json.dumps(clean.qc, indent=1))
+    # Cổng chất lượng: run vi phạm hợp đồng dữ liệu (configs/data_contract.yaml) không được ghi vào Gold.
+    # Trả về trạng thái thay vì ném lỗi vì xử lý lại cùng dữ liệu sẽ sai y như cũ (Dask đặt retries=1).
+    gold_df = df.drop(columns=["subject"])
+    bad = errors(check_gold_run(gold_df, name, cfg_raw, load_contract(), clean.qc))
+    if bad:
+        return {**stats, "status": "quality_failed: " + "; ".join(f"{i.check}: {i.message}" for i in bad)}
+    gdir = Path(gold) / "features" / f"subject={subject}"
+    gdir.mkdir(parents=True, exist_ok=True)
+    gold_df.to_parquet(gdir / f"{name}.parquet", index=False)
+
     stats.update(status="ok", n_epochs=n, n_labeled=int(df.label.notna().sum()),
                  n_features=feats.shape[1], t_total=time.time() - t0,
                  bytes_in=sum(Path(files[k]).stat().st_size for k in ("eeg", "fmri")),

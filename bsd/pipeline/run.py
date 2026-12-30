@@ -15,7 +15,6 @@ import logging
 import shutil
 import time
 from collections import defaultdict
-from pathlib import Path
 
 import pandas as pd
 from dask.distributed import Client, LocalCluster, as_completed

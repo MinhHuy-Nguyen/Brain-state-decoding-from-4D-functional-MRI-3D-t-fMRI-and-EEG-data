@@ -4,7 +4,6 @@
 Sau đó: make hdfs-put NIFTI_DIR=data/nifti
 """
 import argparse
-import urllib.parse
 from pathlib import Path
 
 from bsd.ingest.s3 import download_key
