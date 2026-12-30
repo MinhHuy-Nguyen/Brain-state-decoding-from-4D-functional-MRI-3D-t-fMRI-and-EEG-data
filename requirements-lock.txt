@@ -1,0 +1,16 @@
+# Phiên bản đã dùng để chạy lại các mô hình trong RESULTS.md (13/12/2026, Python 3.13).
+#   pip install -r requirements-lock.txt
+# Chỉ gồm các thư viện cho bước huấn luyện/đánh giá (make reproduce). Pipeline tiền xử lý
+# (Dask, nilearn, Streamlit) xem requirements.txt.
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+pyarrow==26.0.1
+PyYAML==6.0.4
+scikit-learn==1.10.0
+lightgbm==4.7.0
+mne==1.13.2
+nibabel==5.5.0
+pyspark==4.3.0
+torch==2.15.0
+pytest>=8

@@ -1,0 +1,20 @@
+{
+ "subject_norm": false,
+ "folds": "GroupKFold (gi\u1ed1ng bsd.models.train)",
+ "RandomForest": {
+  "macro_f1": 0.5704017540467564,
+  "kappa": 0.35314355255598273,
+  "weighted_f1": 0.6000197344668801,
+  "accuracy": 0.5936,
+  "seconds": 164.16142678260803
+ },
+ "LogReg": {
+  "macro_f1": 0.5339857825185007,
+  "kappa": 0.31398490254560996,
+  "weighted_f1": 0.5730775741368841,
+  "accuracy": 0.5666666666666667,
+  "seconds": 155.00417637825012
+ },
+ "wall_seconds": 333.13456201553345,
+ "master": "local[4]"
+}

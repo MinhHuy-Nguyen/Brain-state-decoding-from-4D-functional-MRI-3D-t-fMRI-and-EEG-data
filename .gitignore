@@ -1,0 +1,11 @@
+# Dữ liệu tải về (chỉ giữ atlas); data_snapshot/ chỉ giữ Gold và chuỗi ROI, bỏ epoch EEG thô .npy (~680 MB)
+/data/*
+!/data/atlas/
+data_snapshot/**/*.npy
+PROGRESS.md
+results/bigdata_goc/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+spark-warehouse/

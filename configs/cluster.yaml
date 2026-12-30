@@ -1,0 +1,57 @@
+# Cấu hình chạy đầy đủ 33 người trên cụm Dask (docker-compose).
+
+dataset:
+  id: ds003768
+  s3_base: https://s3.amazonaws.com/openneuro.org
+  subjects: all
+  tasks: ["rest", "sleep"]
+  # Giới hạn số run sleep mỗi người (null = tất cả). Giúp pilot nhẹ hơn.
+  max_sleep_runs: null
+  # fMRI: "processed" = bản đã tiền xử lý & đưa về MNI 2 mm (sourcedata/fMRI_processed_file_1)
+  fmri_source: processed
+
+paths:
+  bronze: data/bronze      # dữ liệu thô tải từ S3 (xóa sau khi xử lý nếu keep_raw=false)
+  silver: data/silver      # chuỗi thời gian ROI + EEG đã làm sạch (Parquet / .npy)
+  gold: data/gold          # bảng đặc trưng mỗi epoch 30 s (Parquet)
+  results: results
+  keep_raw: false
+
+eeg:
+  target_sfreq: 100        # Hz sau khi khử nhiễu & hạ mẫu
+  l_freq: 0.5
+  h_freq: 40.0
+  # (không có notch: lọc thông thấp 40 Hz đã loại nhiễu điện lưới)
+  bcg_correction: true
+
+fmri:
+  tr: 2.1                  # giây (header ghi 2.0 nhưng JSON gốc là 2.1)
+  atlas: schaefer
+  n_rois: 200
+  yeo_networks: 7
+  hrf_shift_sec: 6.0       # dịch nhãn để bù trễ huyết động
+  low_pass: 0.1
+  high_pass: 0.01
+  full_connectivity: false # true = lưu toàn bộ 19.900 cạnh FC mỗi epoch (rất nặng)
+
+labels:
+  epoch_sec: 30
+  # N3 chỉ có 42 epoch trên toàn bộ 33 người -> gộp vào N2 ("N2/N3")
+  mapping: {"W": 0, "1": 1, "2": 2, "3": 2}
+  names: ["Wake", "N1", "N2/N3"]
+
+compute:
+  scheduler: tcp://scheduler:8786
+  n_workers: 2
+  threads_per_worker: 1
+  memory_limit: 6GB         # 1 run EEG 5 kHz cần ~4,6 GB RAM đỉnh
+
+model:
+  # Chuẩn hóa z trong từng người trước khi huấn luyện. Tắt mặc định: thí nghiệm loại bỏ trên 32 người
+  # cho thấy bật lên làm KÉM kết quả (RESULTS.md). Bật lại bằng configs/full32_subjnorm.yaml.
+  subject_norm: false
+  # Mô hình dùng cho kiểm định hoán vị (chạy lại CV n_permutations lần với nhãn hoán vị trong từng người)
+  permutation_model: "LightGBM | EEG"
+  cv_folds: 5
+  random_state: 42
+  n_permutations: 200

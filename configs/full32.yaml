@@ -1,0 +1,68 @@
+# Cấu hình TÁI LẬP ĐÚNG kết quả chính trong RESULTS.md: 32/33 người, 151 run (xử lý 12/12/2026,
+# mô hình chạy lại 13/12/2026 sau review: không chuẩn hóa theo người, fMRI 2 run sub-18 đặt NaN).
+# Thí nghiệm loại bỏ "có chuẩn hóa theo người": configs/full32_subjnorm.yaml (kết quả ở results/subject_norm/).
+#
+# Chỉ huấn luyện lại (không tải dữ liệu), từ thư mục data_snapshot/ đi kèm:
+#   make train CONFIG=configs/full32.yaml          # cần data_snapshot/gold (~85 MB, có trong zip)
+#   make spark CONFIG=configs/full32.yaml          # cần data_snapshot/gold
+#   make deep  CONFIG=configs/full32.yaml          # cần thêm data_snapshot/silver/*/*.npy (~680 MB, KHÔNG có trong zip)
+#   make reproduce                                 # = cả ba lệnh trên, cho cả full32.yaml và full32_subjnorm.yaml
+# Chạy lại từ đầu (tải ~168 GB từ S3):
+#   python -m bsd.pipeline.run --config configs/full32.yaml --workers 3 --resume --no-keep-raw --max-buffered 3
+
+dataset:
+  id: ds003768
+  s3_base: https://s3.amazonaws.com/openneuro.org
+  # 32 người; bỏ sub-17 vì OpenNeuro không có fMRI đã tiền xử lý (MNI) cho người này
+  subjects: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16",
+             "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"]
+  tasks: ["rest", "sleep"]
+  max_sleep_runs: 3          # tối đa 3 run ngủ/người như lần chạy đã báo cáo
+  fmri_source: processed
+
+paths:
+  bronze: data/bronze
+  silver: data_snapshot/silver   # dữ liệu đã xử lý của lần chạy báo cáo
+  gold: data_snapshot/gold
+  results: results               # ghi đè results/ hiện có (cùng cấu hình nên ra cùng số)
+  keep_raw: false
+
+eeg:
+  target_sfreq: 100
+  l_freq: 0.5
+  h_freq: 40.0
+  bcg_correction: true
+  # Không có notch: lọc thông thấp 40 Hz đã loại nhiễu điện lưới 50/60 Hz.
+
+fmri:
+  tr: 2.1
+  atlas: schaefer
+  n_rois: 200
+  yeo_networks: 7
+  hrf_shift_sec: 6.0
+  low_pass: 0.1
+  high_pass: 0.01
+  full_connectivity: false
+
+labels:
+  epoch_sec: 30
+  mapping: {"W": 0, "1": 1, "2": 2, "3": 2}
+  names: ["Wake", "N1", "N2/N3"]
+
+compute:
+  scheduler: local
+  n_workers: 3               # 3 worker trên một máy 4 nhân, 16 GB RAM
+  threads_per_worker: 1
+  memory_limit: 5GB
+
+model:
+  # Chuẩn hóa z trong từng người trước khi huấn luyện. Tắt mặc định: thí nghiệm loại bỏ trên 32 người
+  # cho thấy bật lên làm KÉM kết quả (RESULTS.md). Bật lại bằng configs/full32_subjnorm.yaml.
+  subject_norm: false
+  # Các mô hình dùng cho kiểm định hoán vị (mỗi mô hình chạy lại CV n_permutations lần với nhãn hoán vị trong từng
+  # người). fMRI có mức ngẫu nhiên riêng, thấp hơn EEG, nên phải kiểm định riêng.
+  permutation_models: ["LightGBM | EEG", "LightGBM | fMRI"]
+  cv_folds: 8                # GroupKFold theo người: 8 fold × 4 người kiểm tra
+  random_state: 42
+  n_permutations: 30         # p nhỏ nhất có thể = 1/31 ≈ 0,03
+  deep_epochs: 25            # số epoch PyTorch của kết quả báo cáo (make deep dùng EPOCHS=25)

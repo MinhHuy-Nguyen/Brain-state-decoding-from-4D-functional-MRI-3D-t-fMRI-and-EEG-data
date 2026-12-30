@@ -1,0 +1,106 @@
+{
+ "holdout_subjects": [
+  "33"
+ ],
+ "epochs_sent": 130,
+ "predictions": 130,
+ "replay_epochs_per_second": 5,
+ "trigger": "1 seconds",
+ "wall_seconds": 48.8,
+ "throughput_epochs_per_second": 2.66,
+ "latency_ms_p50": 2320.5,
+ "latency_ms_p95": 4381.9,
+ "latency_ms_max": 5196.0,
+ "wait_ms_p50": 1772.5,
+ "n_microbatches": 23,
+ "mean_batch_rows": 5.7,
+ "mean_batch_duration_ms": 1767.0,
+ "online_macro_f1": 0.5312599681020734,
+ "online_kappa": 0.32221063607924927,
+ "n_labeled": 130,
+ "cassandra_latest_5": [
+  {
+   "epoch": 29,
+   "predicted_name": "Wake",
+   "p_wake": 0.8310766725374535,
+   "p_n1": 0.13371846844806112,
+   "p_n2n3": 0.035204859014485425,
+   "true_label": 0,
+   "latency_ms": 1402
+  },
+  {
+   "epoch": 28,
+   "predicted_name": "Wake",
+   "p_wake": 0.9129071685047743,
+   "p_n1": 0.06331399009996376,
+   "p_n2n3": 0.02377884139526199,
+   "true_label": 0,
+   "latency_ms": 1823
+  },
+  {
+   "epoch": 27,
+   "predicted_name": "Wake",
+   "p_wake": 0.7974282359933781,
+   "p_n1": 0.174229107668924,
+   "p_n2n3": 0.028342656337697957,
+   "true_label": 0,
+   "latency_ms": 937
+  },
+  {
+   "epoch": 26,
+   "predicted_name": "Wake",
+   "p_wake": 0.7792076093829363,
+   "p_n1": 0.18615322281897348,
+   "p_n2n3": 0.034639167798090315,
+   "true_label": 0,
+   "latency_ms": 1360
+  },
+  {
+   "epoch": 25,
+   "predicted_name": "Wake",
+   "p_wake": 0.9273062360896125,
+   "p_n1": 0.05247356250863551,
+   "p_n2n3": 0.020220201401751993,
+   "true_label": 0,
+   "latency_ms": 1772
+  }
+ ],
+ "cassandra_windows": [
+  {
+   "window_start": "2026-12-17 01:45:00",
+   "n_wake": "1",
+   "n_n1": "1",
+   "n_n2n3": "2"
+  },
+  {
+   "window_start": "2026-12-17 01:40:00",
+   "n_wake": "8",
+   "n_n1": "2",
+   "n_n2n3": "0"
+  },
+  {
+   "window_start": "2026-12-17 01:35:00",
+   "n_wake": "7",
+   "n_n1": "3",
+   "n_n2n3": "0"
+  },
+  {
+   "window_start": "2026-12-17 01:30:00",
+   "n_wake": "8",
+   "n_n1": "0",
+   "n_n2n3": "0"
+  },
+  {
+   "window_start": "2026-12-17 01:25:00",
+   "n_wake": "10",
+   "n_n1": "0",
+   "n_n2n3": "0"
+  },
+  {
+   "window_start": "2026-12-17 01:20:00",
+   "n_wake": "10",
+   "n_n1": "0",
+   "n_n2n3": "0"
+  }
+ ]
+}

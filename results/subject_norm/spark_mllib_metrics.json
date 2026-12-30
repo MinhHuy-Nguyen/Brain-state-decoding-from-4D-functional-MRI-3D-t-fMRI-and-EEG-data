@@ -1,0 +1,11 @@
+{
+ "subject_norm": true,
+ "folds": "GroupKFold (gi\u1ed1ng bsd.models.train)",
+ "RandomForest": {
+  "macro_f1": 0.4990355817301239,
+  "kappa": 0.24047798782582153,
+  "weighted_f1": 0.531054140350149,
+  "accuracy": 0.5397333333333333,
+  "seconds": 268.2668902873993
+ }
+}

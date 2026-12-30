@@ -1,0 +1,35 @@
+{
+ "ds003768": {
+  "dataset": "ds003768",
+  "name": "Simultaneous EEG and fMRI signals during sleep from humans",
+  "bids_version": "1.4.1",
+  "license": "CC0",
+  "n_files": 1716,
+  "total_gb": 312.92,
+  "n_subjects": 33,
+  "n_runs": 262,
+  "n_participants_rows": 0,
+  "by_datatype_gb": {
+   "(gốc)": 0.0,
+   "anat": 0.37,
+   "eeg": 69.82,
+   "func": 22.46,
+   "sourcedata": 220.28
+  },
+  "by_extension_count": {
+   ".nii.gz": 530,
+   ".json": 324,
+   ".vhdr": 255,
+   ".vmrk": 255,
+   ".eeg": 254,
+   ".nii": 33,
+   ".tsv": 33,
+   "": 32
+  },
+  "has_dwi": false,
+  "list_seconds": 0.7,
+  "sidecar_seconds": 3.6,
+  "n_sidecars": 255,
+  "cassandra_write_seconds": 0.38
+ }
+}

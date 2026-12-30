@@ -1,0 +1,18 @@
+# Môi trường cho phần hệ sinh thái dữ liệu lớn (bsd/bigdata, bsd/ingest/bids_crawler.py).
+# Python 3.10–3.12 (PySpark 3.5 chưa hỗ trợ 3.13), Java 17.
+# Vì sao Spark 3.5 chứ không phải 4.x: Spark Cassandra Connector 3.5.1 (bản mới nhất) chỉ hỗ trợ Spark 3.5.
+# Các gói Java (connector, GraphFrames) Spark tự tải từ Maven Central qua spark.jars.packages.
+pyspark==3.5.8
+graphframes-py==0.12.3        # khớp io.graphframes:graphframes-spark3_2.12:0.12.3
+cassandra-driver==3.30.1
+pandas==2.2.3
+numpy<2
+pyarrow<18                    # pyarrow.fs.HadoopFileSystem (libhdfs) để worker đọc NIfTI trên HDFS
+nibabel>=5.2
+nilearn>=0.10.3
+mne>=1.7                      # tests/test_core.py và bsd/preprocessing/eeg.py
+scikit-learn>=1.4
+pyyaml>=6
+matplotlib>=3.8
+setuptools                    # PySpark 3.5 còn import distutils (đã bỏ khỏi Python 3.12)
+pytest>=8

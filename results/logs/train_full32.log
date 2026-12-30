@@ -1,0 +1,91 @@
+2026-12-13 10:50:05,955 bsd.train 3750 epoch có nhãn, 32 người, 8 fold, phân bố lớp [1857, 1214, 679], chuẩn hóa theo người: False
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+2026-12-13 10:50:54,281 bsd.train LogReg | EEG                 macroF1=0.503 kappa=0.265
+2026-12-13 10:51:16,573 bsd.train RandomForest | EEG           macroF1=0.563 kappa=0.345
+2026-12-13 10:51:34,588 bsd.train LightGBM | EEG               macroF1=0.582 kappa=0.375
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+2026-12-13 10:52:35,733 bsd.train LogReg | fMRI                macroF1=0.393 kappa=0.101
+2026-12-13 10:53:24,138 bsd.train RandomForest | fMRI          macroF1=0.316 kappa=0.064
+2026-12-13 10:57:03,529 bsd.train LightGBM | fMRI              macroF1=0.418 kappa=0.136
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+2026-12-13 10:57:53,204 bsd.train LogReg | EEG+fMRI            macroF1=0.499 kappa=0.260
+2026-12-13 10:58:25,152 bsd.train RandomForest | EEG+fMRI      macroF1=0.555 kappa=0.336
+2026-12-13 10:58:53,415 bsd.train LightGBM | EEG+fMRI          macroF1=0.570 kappa=0.359
+2026-12-13 10:58:53,435 bsd.train LogReg late-fusion | EEG+fMRI macroF1=0.508 kappa=0.270
+2026-12-13 10:58:53,453 bsd.train LightGBM late-fusion | EEG+fMRI macroF1=0.557 kappa=0.341
+2026-12-13 10:59:03,767 bsd.train hoán vị 1/30: macroF1=0.412
+2026-12-13 10:59:13,970 bsd.train hoán vị 2/30: macroF1=0.444
+2026-12-13 10:59:24,012 bsd.train hoán vị 3/30: macroF1=0.438
+2026-12-13 10:59:34,008 bsd.train hoán vị 4/30: macroF1=0.446
+2026-12-13 10:59:44,478 bsd.train hoán vị 5/30: macroF1=0.405
+2026-12-13 10:59:54,647 bsd.train hoán vị 6/30: macroF1=0.419
+2026-12-13 11:00:05,155 bsd.train hoán vị 7/30: macroF1=0.386
+2026-12-13 11:00:14,772 bsd.train hoán vị 8/30: macroF1=0.402
+2026-12-13 11:00:24,817 bsd.train hoán vị 9/30: macroF1=0.406
+2026-12-13 11:00:34,262 bsd.train hoán vị 10/30: macroF1=0.413
+2026-12-13 11:00:43,507 bsd.train hoán vị 11/30: macroF1=0.410
+2026-12-13 11:00:52,847 bsd.train hoán vị 12/30: macroF1=0.455
+2026-12-13 11:01:02,769 bsd.train hoán vị 13/30: macroF1=0.446
+2026-12-13 11:01:12,256 bsd.train hoán vị 14/30: macroF1=0.396
+2026-12-13 11:01:21,905 bsd.train hoán vị 15/30: macroF1=0.398
+2026-12-13 11:01:31,519 bsd.train hoán vị 16/30: macroF1=0.418
+2026-12-13 11:01:41,574 bsd.train hoán vị 17/30: macroF1=0.408
+2026-12-13 11:01:51,569 bsd.train hoán vị 18/30: macroF1=0.410
+2026-12-13 11:02:00,657 bsd.train hoán vị 19/30: macroF1=0.422
+2026-12-13 11:02:10,568 bsd.train hoán vị 20/30: macroF1=0.433
+2026-12-13 11:02:20,888 bsd.train hoán vị 21/30: macroF1=0.412
+2026-12-13 11:02:30,488 bsd.train hoán vị 22/30: macroF1=0.432
+2026-12-13 11:02:40,716 bsd.train hoán vị 23/30: macroF1=0.396
+2026-12-13 11:02:49,995 bsd.train hoán vị 24/30: macroF1=0.432
+2026-12-13 11:03:00,100 bsd.train hoán vị 25/30: macroF1=0.427
+2026-12-13 11:03:10,699 bsd.train hoán vị 26/30: macroF1=0.414
+2026-12-13 11:03:20,881 bsd.train hoán vị 27/30: macroF1=0.430
+2026-12-13 11:03:31,319 bsd.train hoán vị 28/30: macroF1=0.408
+2026-12-13 11:03:41,315 bsd.train hoán vị 29/30: macroF1=0.415
+2026-12-13 11:03:51,157 bsd.train hoán vị 30/30: macroF1=0.417
+2026-12-13 11:03:54,792 bsd.train Tốt nhất: LightGBM | EEG  macroF1=0.582 | hoán vị p=0.032

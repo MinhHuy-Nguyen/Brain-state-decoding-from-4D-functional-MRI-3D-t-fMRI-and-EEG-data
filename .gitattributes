@@ -1,0 +1,8 @@
+# Mặc định giữ LF kể cả khi clone trên Windows: Makefile, .sh và cấu hình được gắn vào container Linux
+* text=auto eol=lf
+# .bat của Windows phải là CRLF
+*.bat text eol=crlf
+*.log -text
+*.parquet binary
+*.npz binary
+*.gz binary

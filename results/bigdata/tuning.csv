@@ -1,0 +1,26 @@
+experiment,param,value,seconds,rows,rows_per_second,spark_partitions,shape,input_gb,latency_p50_ms,latency_p95_ms,microbatches,mean_batch_rows
+cassandra_write,writes=1,,8.596,1114400.0,129643.0,,,,,,,
+cassandra_write,writes=2,,6.541,1114400.0,170363.0,,,,,,,
+cassandra_write,writes=4,,5.235,1114400.0,212883.0,,,,,,,
+cassandra_write,writes=8,,4.9,1114400.0,227407.0,,,,,,,
+cassandra_write,writes=16,,4.797,1114400.0,232328.0,,,,,,,
+cassandra_write,"writes=8, key=none",,8.506,1114400.0,131010.0,,,,,,,
+cassandra_write,"writes=8, rows=1",,32.045,1114400.0,34776.0,,,,,,,
+cassandra_write,"writes=8, level=ALL",,5.173,1114400.0,215420.0,,,,,,,
+cassandra_read,input.split.sizeInMB,1,2.873,,,351.0,,,,,,
+cassandra_read,input.split.sizeInMB,4,0.951,,,87.0,,,,,,
+cassandra_read,input.split.sizeInMB,16,0.7,,,20.0,,,,,,
+cassandra_read,input.split.sizeInMB,64,0.675,,,14.0,,,,,,
+shuffle,sql.shuffle.partitions (AQE off),4,1.001,,,,,,,,,
+shuffle,sql.shuffle.partitions (AQE off),8,1.111,,,,,,,,,
+shuffle,sql.shuffle.partitions (AQE off),32,1.636,,,,,,,,,
+shuffle,sql.shuffle.partitions (AQE off),200,4.868,,,,,,,,,
+arrow,arrow.pyspark.enabled / maxRecordsPerBatch,false / -,1.467,,,,3855x815,,,,,
+arrow,arrow.pyspark.enabled / maxRecordsPerBatch,true / 1,8.566,,,,3855x815,,,,,
+arrow,arrow.pyspark.enabled / maxRecordsPerBatch,true / 100,0.342,,,,3855x815,,,,,
+arrow,arrow.pyspark.enabled / maxRecordsPerBatch,true / 10000,0.281,,,,3855x815,,,,,
+nifti,parallel tasks,1,139.9,,,,,3.36,,,,
+nifti,parallel tasks,2,81.4,,,,,3.36,,,,
+stream_trigger,trigger seconds,1,48.8,,,,,,2320.5,4381.9,23.0,5.7
+stream_trigger,trigger seconds,2,50.0,,,,,,2511.5,3704.8499999999995,22.0,5.9
+stream_trigger,trigger seconds,5,65.9,,,,,,3854.0,6157.1,10.0,13.0

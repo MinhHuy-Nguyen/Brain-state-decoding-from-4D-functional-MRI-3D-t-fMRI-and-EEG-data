@@ -1,0 +1,10 @@
+{
+ "epochs": 3855,
+ "eeg_features": 372,
+ "fmri_features": 437,
+ "spark_partitions": 6,
+ "read_hdfs_seconds": 18.96,
+ "write_epoch_features_seconds": 5.85,
+ "write_epochs_by_stage_seconds": 1.53,
+ "rows_per_second_epoch_features": 659.3
+}

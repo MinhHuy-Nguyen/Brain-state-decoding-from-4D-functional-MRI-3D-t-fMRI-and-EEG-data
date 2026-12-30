@@ -1,0 +1,58 @@
+# THÍ NGHIỆM LOẠI BỎ: giống hệt configs/full32.yaml, chỉ khác model.subject_norm: true
+# (chuẩn hóa z trong từng người — cách làm của phiên bản 12/12/2026). Kết quả ở results/subject_norm/.
+#   make train baseline spark deep CONFIG=configs/full32_subjnorm.yaml
+
+dataset:
+  id: ds003768
+  s3_base: https://s3.amazonaws.com/openneuro.org
+  # 32 người; bỏ sub-17 vì OpenNeuro không có fMRI đã tiền xử lý (MNI) cho người này
+  subjects: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16",
+             "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"]
+  tasks: ["rest", "sleep"]
+  max_sleep_runs: 3          # tối đa 3 run ngủ/người như lần chạy đã báo cáo
+  fmri_source: processed
+
+paths:
+  bronze: data/bronze
+  silver: data_snapshot/silver   # dữ liệu đã xử lý của lần chạy báo cáo
+  gold: data_snapshot/gold
+  results: results/subject_norm  # thí nghiệm loại bỏ, không ghi đè kết quả chính
+  keep_raw: false
+
+eeg:
+  target_sfreq: 100
+  l_freq: 0.5
+  h_freq: 40.0
+  bcg_correction: true
+  # Không có notch: lọc thông thấp 40 Hz đã loại nhiễu điện lưới 50/60 Hz.
+
+fmri:
+  tr: 2.1
+  atlas: schaefer
+  n_rois: 200
+  yeo_networks: 7
+  hrf_shift_sec: 6.0
+  low_pass: 0.1
+  high_pass: 0.01
+  full_connectivity: false
+
+labels:
+  epoch_sec: 30
+  mapping: {"W": 0, "1": 1, "2": 2, "3": 2}
+  names: ["Wake", "N1", "N2/N3"]
+
+compute:
+  scheduler: local
+  n_workers: 3               # 3 worker trên một máy 4 nhân, 16 GB RAM
+  threads_per_worker: 1
+  memory_limit: 5GB
+
+model:
+  # BẬT chuẩn hóa z trong từng người (thí nghiệm loại bỏ; cấu hình chính configs/full32.yaml tắt)
+  subject_norm: true
+  # Mô hình dùng cho kiểm định hoán vị (chạy lại CV n_permutations lần với nhãn hoán vị trong từng người)
+  permutation_model: "LightGBM | EEG"
+  cv_folds: 8                # GroupKFold theo người: 8 fold × 4 người kiểm tra
+  random_state: 42
+  n_permutations: 30         # p nhỏ nhất có thể = 1/31 ≈ 0,03
+  deep_epochs: 25            # số epoch PyTorch của kết quả báo cáo (make deep dùng EPOCHS=25)

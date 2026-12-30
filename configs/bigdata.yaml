@@ -1,0 +1,76 @@
+# Cấu hình phần "hệ sinh thái dữ liệu lớn" của đề tài 17: HDFS + Apache Cassandra + PySpark
+# (Arrow/NiBabel, MLlib, Structured Streaming, GraphFrames) + crawler BIDS.
+# Dữ liệu đầu vào là data_snapshot/ (kết quả của configs/full32.yaml), được đẩy lên HDFS.
+#
+#   make bigdata-up        # (không dùng Docker) khởi động HDFS + Cassandra cài sẵn
+#   make hdfs-put          # đẩy data_snapshot/{gold,silver} lên HDFS
+#   make cassandra-init    # tạo keyspace + bảng (bsd/bigdata/schema.cql)
+#   make crawl             # crawler BIDS -> Cassandra
+#   make cassandra-load    # Gold (HDFS) -> Cassandra
+#   make nifti-spark       # PySpark + Arrow + NiBabel: NIfTI 4D trên HDFS -> chuỗi ROI
+#   make graph             # đồ thị kết nối chức năng động + GraphFrames
+#   make stream            # Structured Streaming: dự đoán giai đoạn ngủ theo thời gian thực
+#   make tuning            # đo ảnh hưởng của các tham số Spark/Cassandra
+
+dataset:
+  id: ds003768
+  s3_base: https://s3.amazonaws.com/openneuro.org
+  subjects: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16",
+             "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"]
+  tasks: ["rest", "sleep"]
+  max_sleep_runs: 3
+  fmri_source: processed
+
+paths:
+  bronze: data/bronze
+  silver: data_snapshot/silver
+  gold: data_snapshot/gold
+  results: results/bigdata
+  keep_raw: false
+
+fmri:
+  tr: 2.1
+  atlas: schaefer
+  n_rois: 200
+  yeo_networks: 7
+  hrf_shift_sec: 6.0
+  low_pass: 0.1
+  high_pass: 0.01
+
+labels:
+  epoch_sec: 30
+  mapping: {"W": 0, "1": 1, "2": 2, "3": 2}
+  names: ["Wake", "N1", "N2/N3"]
+
+model:
+  cv_folds: 8
+  random_state: 42
+
+bigdata:
+  # HDFS: NameNode RPC. Trong docker-compose là hdfs://namenode:9000
+  hdfs: hdfs://localhost:9000
+  hdfs_root: /brain                 # /brain/gold, /brain/silver, /brain/nifti, /brain/models, /brain/stream
+  cassandra:
+    host: 127.0.0.1                 # trong docker-compose: cassandra
+    port: 9042
+    keyspace: brain
+    replication_factor: 1           # 1 nút; cụm thật dùng NetworkTopologyStrategy, RF = 3
+  spark:
+    master: local[4]
+    packages:
+      - com.datastax.spark:spark-cassandra-connector_2.12:3.5.1
+      - io.graphframes:graphframes-spark3_2.12:0.12.3
+    conf:
+      spark.driver.memory: 6g
+      spark.sql.shuffle.partitions: "8"
+      spark.sql.execution.arrow.pyspark.enabled: "true"
+      spark.cassandra.output.concurrent.writes: "8"
+      spark.cassandra.output.batch.size.rows: auto
+      spark.cassandra.output.consistency.level: LOCAL_QUORUM
+      spark.cassandra.input.split.sizeInMB: "64"
+  graph:
+    density: 0.05                   # giữ 5% cạnh mạnh nhất (|r| lớn nhất) của ma trận 200×200
+  stream:
+    holdout_subjects: ["31", "32", "33"]   # người "đang được ghi" trong mô phỏng thời gian thực
+    epochs_per_second: 5            # tốc độ phát lại (thực tế 1 epoch / 30 s)
+    trigger_seconds: 2

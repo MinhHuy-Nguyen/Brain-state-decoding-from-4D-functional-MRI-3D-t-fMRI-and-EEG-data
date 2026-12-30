@@ -1,0 +1,88 @@
+# Hệ sinh thái dữ liệu lớn của đề tài: HDFS (1 NameNode + 1 DataNode) + Apache Cassandra + ứng dụng PySpark.
+#
+#   docker compose -f docker-compose.bigdata.yml up -d namenode datanode cassandra
+#   docker compose -f docker-compose.bigdata.yml run --rm app make bigdata-all
+#   docker compose -f docker-compose.bigdata.yml up -d --wait dashboard          # http://localhost:8501
+# Trên Windows có thể nhấp đúp 1_CHAY_TOAN_BO.bat / 2_MO_DASHBOARD.bat / 3_DUNG.bat thay cho các lệnh trên.
+#
+# Giao diện: HDFS NameNode http://localhost:9870 · Spark UI http://localhost:4040 (khi job chạy)
+# RAM khuyến nghị: 12–16 GB cho Docker (Cassandra 2 GB heap, Spark driver 6 GB, worker Python ~4 GB/NIfTI).
+x-hadoop-env: &hadoop-env
+  CORE-SITE.XML_fs.defaultFS: hdfs://namenode:9000
+  HDFS-SITE.XML_dfs.replication: "1"
+  HDFS-SITE.XML_dfs.blocksize: "134217728"
+  HDFS-SITE.XML_dfs.permissions.enabled: "false"
+  HDFS-SITE.XML_dfs.namenode.rpc-bind-host: 0.0.0.0
+  HDFS-SITE.XML_dfs.namenode.http-address: 0.0.0.0:9870
+  HDFS-SITE.XML_dfs.client.use.datanode.hostname: "true"
+  HDFS-SITE.XML_dfs.datanode.use.datanode.hostname: "true"
+
+services:
+  namenode:
+    image: apache/hadoop:3.4.1
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      <<: *hadoop-env
+      ENSURE_NAMENODE_DIR: /tmp/hadoop-hadoop/dfs/name
+    ports: ["9870:9870", "9000:9000"]
+    # Dữ liệu HDFS nằm trong container (giống docker-compose mẫu của Apache Hadoop): `down` sẽ xóa,
+    # chạy lại `make hdfs-put`. Thư mục dự án được gắn vào /project để đẩy dữ liệu lên HDFS.
+    volumes: ["./:/project"]
+
+  datanode:
+    image: apache/hadoop:3.4.1
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    environment: *hadoop-env
+    ports: ["9864:9864"]
+    depends_on: [namenode]
+
+  cassandra:
+    image: cassandra:5.0
+    hostname: cassandra
+    environment:
+      MAX_HEAP_SIZE: ${CASSANDRA_HEAP:-2G}
+      HEAP_NEWSIZE: ${CASSANDRA_HEAP_NEW:-400M}
+      CASSANDRA_CLUSTER_NAME: brain-cluster
+    ports: ["9042:9042"]
+    volumes: ["cassandra:/var/lib/cassandra"]
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "DESCRIBE KEYSPACES"]
+      interval: 15s
+      retries: 20
+
+  app:
+    build: {context: ., dockerfile: docker/Dockerfile.bigdata}
+    environment:
+      BSD_HDFS: hdfs://namenode:9000
+      BSD_CASSANDRA_HOST: cassandra
+      HADOOP_CONF_DIR: /app/docker/hadoop-conf
+      # Không có giá trị = lấy từ máy chủ nếu có đặt, nếu không thì theo configs/bigdata.yaml (local[4], 6g)
+      BSD_SPARK_MASTER:
+      BSD_DRIVER_MEMORY:
+    ports: ["4040:4040"]
+    volumes: ["./results:/app/results", "./data_snapshot:/app/data_snapshot", "./data:/app/data"]
+    depends_on:
+      cassandra: {condition: service_healthy}
+      namenode: {condition: service_started}
+      datanode: {condition: service_started}
+    profiles: ["job"]
+
+  # Dashboard Streamlit: chỉ đọc results/ có sẵn, không cần HDFS, Cassandra hay Spark đang chạy.
+  dashboard:
+    build: {context: ., dockerfile: docker/Dockerfile.dashboard}
+    ports: ["8501:8501"]
+    volumes:
+      - ./bsd:/app/bsd:ro
+      - ./configs:/app/configs:ro
+      - ./dashboard:/app/dashboard:ro
+      - ./results:/app/results:ro
+      - ./data/atlas:/app/data/atlas
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 3s
+      retries: 40
+    profiles: ["dashboard"]
+
+volumes: {cassandra: {}}

@@ -1,0 +1,26 @@
+# Cụm Dask nhỏ: 1 scheduler + N worker + dashboard Streamlit.
+#   docker compose up -d --scale worker=3
+#   docker compose run --rm pipeline
+# Muốn mở rộng sang nhiều máy: chạy `dask worker tcp://<ip-scheduler>:8786` trên máy khác
+# cùng mount thư mục data/ (NFS/SMB) hoặc dùng MinIO làm kho S3 chung.
+services:
+  scheduler:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    command: dask scheduler
+    ports: ["8786:8786", "8787:8787"]   # 8787 = Dask dashboard
+  worker:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    command: dask worker tcp://scheduler:8786 --nworkers 1 --nthreads 1 --memory-limit 5GB
+    volumes: ["./data:/app/data", "./results:/app/results"]
+    depends_on: [scheduler]
+  pipeline:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    command: python -m bsd.pipeline.run --config configs/cluster.yaml
+    volumes: ["./data:/app/data", "./results:/app/results"]
+    depends_on: [scheduler, worker]
+    profiles: ["job"]
+  dashboard:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    ports: ["8501:8501"]
+    volumes: ["./data:/app/data", "./results:/app/results"]

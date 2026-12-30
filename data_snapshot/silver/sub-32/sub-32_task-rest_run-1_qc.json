@@ -1,0 +1,13 @@
+{
+ "gradient_period": 10500,
+ "n_volumes": 286,
+ "gradient_rms_before": 2085.953125,
+ "gradient_rms_after": 138.76019287109375,
+ "n_heartbeats": 840,
+ "heart_rate_bpm": 83.79888268156425,
+ "eeg_sfreq_raw": 5000.0,
+ "n_volumes_scan": 286,
+ "n_volumes_fmri": 286,
+ "fmri_aligned": true,
+ "eeg_truncated": false
+}

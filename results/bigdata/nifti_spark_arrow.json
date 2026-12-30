@@ -1,0 +1,76 @@
+{
+ "mode": "arrow",
+ "parallel_tasks": 2,
+ "n_files": 4,
+ "input_gb": 3.36,
+ "wall_seconds": 88.7,
+ "output_path": "hdfs://localhost:9000/brain/silver_spark/roi_timeseries",
+ "per_file": [
+  {
+   "subject": "01",
+   "task": "rest",
+   "run": 1,
+   "n_volumes": 286,
+   "file_bytes": 655839662,
+   "read_seconds": 6.66,
+   "process_seconds": 19.75,
+   "worker": "vm:31406",
+   "n_rois": 200
+  },
+  {
+   "subject": "01",
+   "task": "sleep",
+   "run": 1,
+   "n_volumes": 429,
+   "file_bytes": 982819463,
+   "read_seconds": 9.07,
+   "process_seconds": 28.46,
+   "worker": "vm:31405",
+   "n_rois": 200
+  },
+  {
+   "subject": "02",
+   "task": "rest",
+   "run": 1,
+   "n_volumes": 286,
+   "file_bytes": 671889782,
+   "read_seconds": 8.99,
+   "process_seconds": 20.36,
+   "worker": "vm:31406",
+   "n_rois": 200
+  },
+  {
+   "subject": "03",
+   "task": "sleep",
+   "run": 1,
+   "n_volumes": 429,
+   "file_bytes": 1053198942,
+   "read_seconds": 12.84,
+   "process_seconds": 29.88,
+   "worker": "vm:31405",
+   "n_rois": 200
+  }
+ ],
+ "compare_with_dask": [
+  {
+   "run": "sub-01 rest 1",
+   "max_abs_diff": 7.450580596923828e-09,
+   "corr": 1.0
+  },
+  {
+   "run": "sub-01 sleep 1",
+   "max_abs_diff": 0.0,
+   "corr": 1.0
+  },
+  {
+   "run": "sub-02 rest 1",
+   "max_abs_diff": 0.0,
+   "corr": 1.0
+  },
+  {
+   "run": "sub-03 sleep 1",
+   "max_abs_diff": 0.0,
+   "corr": 1.0
+  }
+ ]
+}
